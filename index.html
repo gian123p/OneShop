@@ -2,14 +2,15 @@
 <html lang="es"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>OneShop</title>
+<title>OneShop – Tienda online</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🛍️%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#03060f;--fg:#f4f7fb;--card:#0a1330;--acc:#1f6bff;--neon:#00d9ff;--mut:#aeb8c9;--bd:#1a2a55;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 button{font:inherit}
 header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--bg);z-index:5}
-.logo{font-size:24px;font-weight:700;color:var(--neon);text-shadow:0 0 12px rgba(0,217,255,.7)}
+.logo{font-size:26px;font-weight:800;color:#fff;letter-spacing:.5px;text-shadow:0 0 14px var(--neon)}
 .btn{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer;box-shadow:0 0 14px rgba(31,107,255,.55)}
 .btn.o{background:transparent;border:1px solid #c0c7d4;box-shadow:none}
 .btn.n{background:var(--neon);color:#00131a;box-shadow:0 0 14px rgba(0,217,255,.6)}
@@ -58,7 +59,7 @@ details{margin-bottom:10px}summary{font-weight:600;cursor:pointer}details p{colo
 </head>
 <body>
 <div class="top">🚚 Envíos a todo el Perú · Pide fácil por WhatsApp</div>
-<header><div class="logo">OneShop</div><button class="btn o" id="ab" onclick="adminBtn()">Admin</button></header>
+<header><div class="logo">🛍️ OneShop</div><button class="btn o" id="ab" onclick="adminBtn()">Admin</button></header>
 <div class="wrap">
   <section class="hero"><h1>OneShop</h1><p>Compra fácil y pide por WhatsApp</p>
   <div class="hbtn"><a class="btn n" href="#prod">Ver productos</a><a class="btn o" id="hw" target="_blank" rel="noopener">Escríbenos</a></div></section>
@@ -80,6 +81,7 @@ details{margin-bottom:10px}summary{font-weight:600;cursor:pointer}details p{colo
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+if(typeof firebase==='undefined'){document.getElementById('grid').innerHTML='<div class="empty">No cargó Firebase. Revisa tu internet y recarga la página.</div>';throw new Error('sin firebase')}
 firebase.initializeApp({
   apiKey:"AIzaSyAFFo4bYJiX8am5-TEQylm_-aPWZlXd2C0",
   authDomain:"oneshop-2.firebaseapp.com",
@@ -123,7 +125,7 @@ function wa(){var p=cur,q=parseInt($('qv').textContent)||1,o=[];if($('cs'))o.pus
 /* ---- Admin ---- */
 function adminBtn(){if(admin){auth.signOut();return}
   modal('<h2>Acceso admin</h2><label>Correo</label><input type="email" id="lm" autocomplete="username"><label>Contraseña</label><input type="password" id="lp" autocomplete="current-password"><div class="note" id="le" style="display:none"></div><button class="btn w" style="margin-top:12px" onclick="login()">Entrar</button>')}
-function login(){auth.signInWithEmailAndPassword(v('lm').trim(),v('lp')).then(function(){closeM()}).catch(function(){var e=$('le');e.style.display='block';e.textContent='Correo o contraseña incorrectos.'})}
+function login(){auth.signInWithEmailAndPassword(v('lm').trim(),v('lp')).then(function(){closeM()}).catch(function(x){var e=$('le'),c=x&&x.code||'',m={'auth/unauthorized-domain':'Falta autorizar este dominio en Firebase (Authentication → Configuración → Dominios autorizados).','auth/network-request-failed':'Sin conexión. Revisa tu internet.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos.','auth/operation-not-allowed':'Falta activar Correo/contraseña en Firebase.'};e.style.display='block';e.textContent=m[c]||'Correo o contraseña incorrectos.'})}
 function form(id){var p=id?find(id):{name:'',price:'',stock:'',desc:'',colors:[],sizes:[]};cur=id?p:null;
   modal('<h2>'+(id?'Editar':'Nuevo')+' producto</h2><label>Nombre *</label><input id="f_n" value="'+esc(p.name)+'"><label>Precio (S/) *</label><input type="number" step="0.01" id="f_p" value="'+esc(p.price)+'"><label>Stock (déjalo vacío si no quieres límite)</label><input type="number" id="f_s" value="'+(p.stock==null?'':esc(p.stock))+'"><label>Colores (opcional, separados por coma)</label><input id="f_c" value="'+esc((p.colors||[]).join(', '))+'"><label>Tallas (opcional, separadas por coma)</label><input id="f_z" value="'+esc((p.sizes||[]).join(', '))+'"><label>Descripción</label><textarea id="f_d">'+esc(p.desc)+'</textarea><label>Fotos (hasta 3)</label><input type="file" id="f_i" accept="image/*" multiple><div class="note" id="fe" style="display:none"></div><button class="btn w" id="fb" style="margin-top:12px" onclick="save()">Guardar</button>')}
 function comp(f){return new Promise(function(r){var i=new Image,u=URL.createObjectURL(f);i.onload=function(){var k=Math.min(1,700/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.72))};i.src=u})}
@@ -134,7 +136,7 @@ async function save(){var n=v('f_n').trim(),pr=parseFloat(v('f_p')),e=$('fe');e.
     var st=v('f_s')===''?null:parseInt(v('f_s')),o={name:n,price:pr,stock:st,desc:v('f_d').trim(),colors:list(v('f_c')),sizes:list(v('f_z')),imgs:imgs,t:cur?cur.t:Date.now()};
     if(JSON.stringify(o).length>900000){e.textContent='Las fotos pesan mucho. Usa menos fotos.';$('fb').disabled=false;return}
     var ref=cur?db.collection('products').doc(cur.id):db.collection('products').doc();await ref.set(o);closeM()}
-  catch(x){e.textContent='No se pudo guardar. Revisa que estés con tu cuenta de admin y las reglas de Firestore.';$('fb').disabled=false}}
+  catch(x){e.textContent=(x&&x.code=='permission-denied'?'Sin permiso: publica las reglas de Firestore y entra con tu cuenta de admin.':'No se pudo guardar ('+((x&&x.code)||'error')+').');$('fb').disabled=false}}
 function del(id){if(confirm('¿Eliminar este producto?'))db.collection('products').doc(id).delete().catch(function(){alert('No se pudo eliminar.')})}
 </script>
 </body></html>
